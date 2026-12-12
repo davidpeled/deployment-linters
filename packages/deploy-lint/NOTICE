@@ -1,0 +1,24 @@
+Deployment Linters
+Copyright (c) 2026 David (https://github.com/davidpeled) and contributors
+
+This project is licensed under the MIT License (see LICENSE).
+
+This project builds on the following open-source software, each under its own license. The engines are not
+bundled: deploy-lint runs them as separate programs, and `deploy-lint tools install` downloads them from their
+own releases.
+
+- Open Policy Agent and Conftest (Apache-2.0) - https://www.openpolicyagent.org, https://www.conftest.dev
+- OPA Gatekeeper (Apache-2.0) - https://open-policy-agent.github.io/gatekeeper
+- hadolint (GPL-3.0, run as a separate program, not linked or distributed) - https://github.com/hadolint/hadolint
+- kube-linter (Apache-2.0) - https://github.com/stackrox/kube-linter
+- Helm (Apache-2.0) - https://helm.sh
+- Kustomize (Apache-2.0) - https://kustomize.io
+- yaml (ISC) - https://eemeli.org/yaml
+- TypeScript (Apache-2.0) - https://www.typescriptlang.org
+- Vitest (MIT) - https://vitest.dev
+- Changesets (MIT) - https://github.com/changesets/changesets
+- Prettier (MIT) - https://prettier.io
+- Nx (MIT) - https://nx.dev
+
+The Code of Conduct is adapted from the Contributor Covenant, version 2.1
+(https://www.contributor-covenant.org), licensed under CC BY 4.0.

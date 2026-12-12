@@ -1,0 +1,13 @@
+{
+  "name": "deploy-lint-ci",
+  "version": "0.1.0",
+  "description": "Add deploy-lint to a repository: find its Dockerfiles, Helm charts and kustomizations, write deploy-lint.yaml and a CI job, and choose whether findings fail the build (recommended).",
+  "author": {
+    "name": "David",
+    "url": "https://github.com/davidpeled"
+  },
+  "homepage": "https://github.com/davidpeled/deployment-linters#ai-assistant-plugins",
+  "repository": "https://github.com/davidpeled/deployment-linters",
+  "license": "MIT",
+  "keywords": ["kubernetes", "dockerfile", "helm", "kustomize", "ci", "linting"]
+}

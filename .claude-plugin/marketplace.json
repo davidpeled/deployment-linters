@@ -1,0 +1,29 @@
+{
+  "name": "deployment-linters",
+  "description": "Skills that add deploy-lint (hadolint, Conftest/OPA, kube-linter, Gatekeeper) to a repository's CI and cluster.",
+  "owner": {
+    "name": "David",
+    "url": "https://github.com/davidpeled"
+  },
+  "metadata": {
+    "description": "Skills that add deploy-lint (hadolint, Conftest/OPA, kube-linter, Gatekeeper) to a repository's CI and cluster."
+  },
+  "plugins": [
+    {
+      "name": "deploy-lint-ci",
+      "source": "./plugins/deploy-lint-ci",
+      "description": "Add deploy-lint to a repository: find its Dockerfiles, Helm charts and kustomizations, write deploy-lint.yaml and a CI job, and choose whether findings fail the build (recommended).",
+      "version": "0.1.0",
+      "category": "linting",
+      "tags": ["kubernetes", "dockerfile", "helm", "kustomize", "ci", "linting"]
+    },
+    {
+      "name": "deploy-lint-admission",
+      "source": "./plugins/deploy-lint-admission",
+      "description": "Enforce deploy-lint's Rego at admission: generate Gatekeeper ConstraintTemplates and Constraints with the repository's deploy-lint settings and roll them out from dryrun to deny.",
+      "version": "0.1.0",
+      "category": "linting",
+      "tags": ["kubernetes", "gatekeeper", "opa", "admission", "policy"]
+    }
+  ]
+}

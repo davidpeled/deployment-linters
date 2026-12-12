@@ -1,0 +1,13 @@
+{
+  "name": "deploy-lint-admission",
+  "version": "0.1.0",
+  "description": "Enforce deploy-lint's Rego at admission: generate Gatekeeper ConstraintTemplates and Constraints with the repository's deploy-lint settings and roll them out from dryrun to deny.",
+  "author": {
+    "name": "David",
+    "url": "https://github.com/davidpeled"
+  },
+  "homepage": "https://github.com/davidpeled/deployment-linters#ai-assistant-plugins",
+  "repository": "https://github.com/davidpeled/deployment-linters",
+  "license": "MIT",
+  "keywords": ["kubernetes", "gatekeeper", "opa", "admission", "policy"]
+}

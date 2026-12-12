@@ -1,0 +1,26 @@
+# A batch job: no readiness or liveness probes (they apply to long-running workloads only).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ .Release.Name }}-report
+  labels:
+    {{- include "storefront.labels" . | nindent 4 }}
+spec:
+  schedule: {{ .Values.report.schedule | quote }}
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          serviceAccountName: {{ .Release.Name }}
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+          containers:
+            - name: report
+              image: {{ include "storefront.image" . }}
+              args: ["src/report.js"]
+              securityContext:
+                {{- include "storefront.securityContext" . | nindent 16 }}
+              resources:
+                {{- toYaml .Values.resources | nindent 16 }}

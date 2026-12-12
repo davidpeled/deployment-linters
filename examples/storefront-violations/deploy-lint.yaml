@@ -1,0 +1,7 @@
+# Every file here breaks the rules named in its `# expect:` line, and nothing else
+# (packages/deploy-lint/tests/examples.test.ts checks this, one target per file).
+dockerfiles:
+  - docker/*.Dockerfile
+manifests:
+  - name: violations
+    files: [k8s/*.yaml]

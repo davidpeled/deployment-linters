@@ -1,0 +1,29 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      typescript-eslint:
+        patterns: ["@typescript-eslint/*", "typescript-eslint"]
+      vitest:
+        patterns: ["vitest", "@vitest/*"]
+      nx:
+        patterns: ["nx", "@nx/*"]
+    ignore:
+      # Pinned to 6.0.x until typescript-eslint supports TypeScript 7 (see AGENTS.md).
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # Types track the oldest supported Node (22, see engines); bump the major with the engines.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+# The engines (hadolint, conftest, kube-linter, kustomize, helm, opa, gator) are pinned with their SHA-256 in
+# packages/deploy-lint/src/install.ts; bump them by hand (see AGENTS.md).

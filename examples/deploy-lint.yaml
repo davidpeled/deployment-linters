@@ -1,0 +1,19 @@
+# deploy-lint configuration for the storefront example: every target renders and passes every rule.
+# Paths are relative to this file. Run from the repo root: npx deploy-lint check --config examples/deploy-lint.yaml
+dockerfiles:
+  - storefront/**/Dockerfile
+
+manifests:
+  # Lint what helm installs (helm template), with the production values.
+  - name: storefront-helm-prod
+    helm:
+      chart: storefront/charts/storefront
+      release: storefront
+      namespace: storefront
+      values: [storefront/charts/storefront/values-prod.yaml]
+  # Lint what kustomize applies (kustomize build), not the base and patches.
+  - name: storefront-kustomize-prod
+    kustomize: storefront/kustomize/overlays/prod
+  # Plain manifests.
+  - name: storefront-k8s
+    files: [storefront/k8s/*.yaml]

@@ -1,0 +1,84 @@
+{
+  "name": "deploy-lint",
+  "version": "0.1.0",
+  "description": "Lint Dockerfiles and rendered Kubernetes manifests (helm template, kustomize build) with hadolint, Conftest/OPA and kube-linter, with expiring exceptions, and enforce the same Rego at admission with Gatekeeper",
+  "author": {
+    "name": "David",
+    "url": "https://github.com/davidpeled"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/davidpeled/deployment-linters.git",
+    "directory": "packages/deploy-lint"
+  },
+  "homepage": "https://github.com/davidpeled/deployment-linters#readme",
+  "bugs": {
+    "url": "https://github.com/davidpeled/deployment-linters/issues"
+  },
+  "keywords": [
+    "kubernetes",
+    "k8s",
+    "dockerfile",
+    "docker",
+    "helm",
+    "kustomize",
+    "lint",
+    "linter",
+    "opa",
+    "rego",
+    "conftest",
+    "gatekeeper",
+    "hadolint",
+    "kube-linter",
+    "policy-as-code"
+  ],
+  "type": "module",
+  "bin": {
+    "deploy-lint": "./dist/bin.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "policies",
+    "config",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": "^22.18.0 || >=24"
+  },
+  "scripts": {
+    "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json && node -e \"require('node:fs').chmodSync('dist/bin.js',0o755)\"",
+    "gatekeeper": "npm run build && node dist/bin.js gatekeeper --out admission/gatekeeper",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:policies": "node ../../scripts/tool.mjs opa test policies tests/policies",
+    "test:watch": "vitest",
+    "new-rule": "node scripts/new-rule.ts",
+    "prepublishOnly": "npm run build",
+    "bench": "npm run build && node bench/run.ts"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^5.1.2",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

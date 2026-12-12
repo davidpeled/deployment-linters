@@ -1,0 +1,32 @@
+# deploy-lint's kube-linter checks (override with kubeLinter.config in deploy-lint.yaml).
+#
+# The core rules (image digests, runAsNonRoot, read-only root filesystem, capabilities, requests and limits,
+# probes) are Rego, so they run the same in CI and at admission and honor expiring exceptions. kube-linter adds
+# the hygiene checks below in CI only. Except one with the deploy-lint annotation and rule=kube-linter/<check>;
+# kube-linter's own ignore-check.kube-linter.io annotations never expire and fail the exception-invalid rule.
+checks:
+  addAllBuiltIn: false
+  doNotAutoAddDefaults: true
+  include:
+    - privileged-container
+    - privilege-escalation-container
+    - host-network
+    - host-pid
+    - host-ipc
+    - docker-sock
+    - sensitive-host-mounts
+    - writable-host-mount
+    - unsafe-proc-mount
+    - unsafe-sysctls
+    - env-var-secret
+    - read-secret-from-env-var
+    - duplicate-env-var
+    - deprecated-service-account-field
+    - mismatching-selector
+    - dangling-service
+    - invalid-target-ports
+    - liveness-port
+    - readiness-port
+    - startup-port
+    - no-extensions-v1beta
+    - ssh-port

@@ -1,0 +1,63 @@
+name: deploy-lint
+description: >-
+  Lint Dockerfiles and rendered Kubernetes manifests (helm template, kustomize build) with hadolint, Conftest/OPA
+  and kube-linter, with expiring exceptions. Runs the deploy-lint version of the commit you pin.
+author: David (https://github.com/davidpeled)
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  config:
+    description: Path of deploy-lint.yaml, relative to working-directory.
+    required: false
+    default: deploy-lint.yaml
+  working-directory:
+    description: Directory to run in.
+    required: false
+    default: .
+  format:
+    description: Output format (github, text or json).
+    required: false
+    default: github
+  upload-rendered:
+    description: Upload the rendered manifests as an artifact when the check fails.
+    required: false
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 24
+    - name: Pick the deploy-lint version of this action's commit
+      id: version
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: echo "version=$(node -p "require(process.env.ACTION_PATH + '/packages/deploy-lint/package.json').version")" >> "$GITHUB_OUTPUT"
+    - name: Install the engines
+      shell: bash
+      env:
+        VERSION: ${{ steps.version.outputs.version }}
+        TOOLS: ${{ runner.temp }}/deploy-lint-tools
+      run: |
+        npx --yes "deploy-lint@${VERSION}" tools install --dir "$TOOLS"
+        echo "$TOOLS" >> "$GITHUB_PATH"
+    - name: deploy-lint check
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        VERSION: ${{ steps.version.outputs.version }}
+        CONFIG: ${{ inputs.config }}
+        FORMAT: ${{ inputs.format }}
+        RENDERED: ${{ runner.temp }}/deploy-lint-rendered
+      run: npx --yes "deploy-lint@${VERSION}" check --config "$CONFIG" --format "$FORMAT" --keep-rendered "$RENDERED"
+    - name: Upload the rendered manifests
+      if: failure() && inputs.upload-rendered == 'true'
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: deploy-lint-rendered
+        path: ${{ runner.temp }}/deploy-lint-rendered/
+        if-no-files-found: ignore

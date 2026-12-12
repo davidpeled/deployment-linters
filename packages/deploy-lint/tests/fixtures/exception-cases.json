@@ -1,0 +1,76 @@
+{
+  "cases": [
+    {
+      "text": "rule=image-digest, until=2027-03-01, reason=Vendor image, digest pinned upstream",
+      "fields": {
+        "rule": "image-digest",
+        "until": "2027-03-01",
+        "reason": "Vendor image, digest pinned upstream"
+      },
+      "errors": [],
+      "active": true
+    },
+    {
+      "text": "  rule = DL3008 , container=web,until=2026-12-12,reason=  last day  ",
+      "fields": {
+        "rule": "DL3008",
+        "container": "web",
+        "until": "2026-12-12",
+        "reason": "last day"
+      },
+      "errors": [],
+      "active": true
+    },
+    {
+      "text": "rule=image-digest, until=2026-12-11, reason=expired yesterday",
+      "fields": { "rule": "image-digest", "until": "2026-12-11", "reason": "expired yesterday" },
+      "errors": [],
+      "active": false
+    },
+    {
+      "text": "rule=image-digest, until=2027-02-30, reason=no such day",
+      "fields": { "rule": "image-digest", "until": "2027-02-30", "reason": "no such day" },
+      "errors": [],
+      "active": false
+    },
+    {
+      "text": "rule=image-digest, until=2027-1-5, reason=not padded",
+      "fields": { "rule": "image-digest", "until": "2027-1-5", "reason": "not padded" },
+      "errors": [],
+      "active": false
+    },
+    {
+      "text": "rule=image-digest, until=2027-01-01",
+      "fields": { "rule": "image-digest", "until": "2027-01-01" },
+      "errors": [],
+      "active": false
+    },
+    {
+      "text": "rule=image-digest, until=2027-01-01, reason=",
+      "fields": { "rule": "image-digest", "until": "2027-01-01", "reason": "" },
+      "errors": [],
+      "active": false
+    },
+    {
+      "text": "rule=x, owner=me, oops, until=2027-01-01, reason=r",
+      "fields": { "rule": "x", "until": "2027-01-01", "reason": "r" },
+      "errors": [
+        "unknown key \"owner\" (use rule, container, until, reason)",
+        "\"oops\" is not key=value"
+      ],
+      "active": false
+    },
+    {
+      "text": "until=2027-01-01, reason=no rule",
+      "fields": { "until": "2027-01-01", "reason": "no rule" },
+      "errors": [],
+      "active": false
+    },
+    {
+      "text": "rule=image-digest, reason=no date",
+      "fields": { "rule": "image-digest", "reason": "no date" },
+      "errors": [],
+      "active": false
+    }
+  ]
+}

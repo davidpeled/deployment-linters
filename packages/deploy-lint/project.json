@@ -1,0 +1,99 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "deploy-lint",
+  "tags": ["lang:typescript", "lang:rego", "scope:package"],
+  "namedInputs": {
+    "toolchain": [
+      "{workspaceRoot}/package-lock.json",
+      "{workspaceRoot}/tsconfig.base.json",
+      "{workspaceRoot}/scripts/tool.mjs",
+      {
+        "runtime": "node --version"
+      },
+      {
+        "runtime": "node scripts/tool.mjs --versions"
+      },
+      "sharedGlobals"
+    ],
+    "published": [
+      "{projectRoot}/src/**/*",
+      "{projectRoot}/policies/**/*",
+      "{projectRoot}/config/**/*",
+      "{projectRoot}/package.json",
+      "{projectRoot}/tsconfig.build.json",
+      "{projectRoot}/README.md",
+      "{projectRoot}/LICENSE",
+      "{projectRoot}/NOTICE"
+    ],
+    "production": [
+      "{projectRoot}/src/**/*",
+      "{projectRoot}/policies/**/*",
+      "{projectRoot}/config/**/*",
+      "{projectRoot}/admission/**/*",
+      "{projectRoot}/package.json",
+      "{projectRoot}/tsconfig.build.json",
+      "toolchain"
+    ],
+    "examples": ["{workspaceRoot}/examples/**/*"],
+    "docs": ["{workspaceRoot}/docs/deploy-lint/**/*", "{workspaceRoot}/README.md"]
+  },
+  "targets": {
+    "build": {
+      "executor": "nx:run-script",
+      "options": {
+        "script": "build"
+      },
+      "inputs": ["production"],
+      "outputs": ["{projectRoot}/dist"]
+    },
+    "package": {
+      "command": "node scripts/check-package-size.mjs",
+      "dependsOn": ["build"],
+      "inputs": [
+        "production",
+        "{projectRoot}/README.md",
+        "{projectRoot}/LICENSE",
+        "{projectRoot}/NOTICE",
+        "{workspaceRoot}/scripts/check-package-size.mjs"
+      ]
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "commands": [
+          "eslint packages/deploy-lint --max-warnings 0",
+          "node scripts/tool.mjs opa check --strict packages/deploy-lint/policies packages/deploy-lint/tests/policies",
+          "node scripts/tool.mjs opa fmt --list --fail packages/deploy-lint/policies packages/deploy-lint/tests/policies"
+        ],
+        "parallel": false
+      },
+      "inputs": ["default", "toolchain", "{workspaceRoot}/eslint.config.js"],
+      "dependsOn": ["build"]
+    },
+    "typecheck": {
+      "command": "tsc -p packages/deploy-lint/tsconfig.json --noEmit",
+      "inputs": ["default", "toolchain"],
+      "dependsOn": ["build"]
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "commands": [
+          "node ../../scripts/tool.mjs opa test policies tests/policies && node ../../scripts/tool.mjs opa test policies tests/policies --coverage --threshold 100 > /dev/null",
+          "vitest run --coverage"
+        ],
+        "parallel": false,
+        "cwd": "{projectRoot}"
+      },
+      "inputs": ["default", "examples", "docs", "toolchain"],
+      "outputs": ["{projectRoot}/coverage"]
+    },
+    "bench": {
+      "executor": "nx:run-script",
+      "options": {
+        "script": "bench"
+      },
+      "inputs": ["production", "{projectRoot}/bench/**/*", "toolchain"]
+    }
+  }
+}

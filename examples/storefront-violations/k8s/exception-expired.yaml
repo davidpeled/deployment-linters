@@ -1,0 +1,48 @@
+# expect: exception-expired, image-digest
+# An exception that expired: the build fails on the exception and on the finding it covered.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: expired-exception
+  namespace: storefront
+  annotations:
+    policy.deploy-lint/ignore: rule=image-digest, until=2026-01-31, reason=Vendor
+      image had no digest, see OPS-123
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: expired-exception
+  template:
+    metadata:
+      labels:
+        app: expired-exception
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/acme/storefront-api:1.4.2
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext:
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http

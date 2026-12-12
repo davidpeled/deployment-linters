@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.DS_Store
+*.log
+.env*
+bench-results/
+# Engine binaries installed by `npm run tools` (hadolint, conftest, opa, kube-linter, kustomize, helm, gator).
+.tools/
+# Rendered manifests kept with --keep-rendered.
+rendered/
+
+# Nx
+.nx/

@@ -1,0 +1,67 @@
+{
+  "name": "deployment-linters",
+  "private": true,
+  "description": "Monorepo of linting packages that make Dockerfiles and Kubernetes deployments safe to ship: pinned images, non-root, read-only, sized and probed, with expiring exceptions, in CI and at admission",
+  "author": {
+    "name": "David",
+    "url": "https://github.com/davidpeled"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/davidpeled/deployment-linters.git"
+  },
+  "homepage": "https://github.com/davidpeled/deployment-linters#readme",
+  "bugs": {
+    "url": "https://github.com/davidpeled/deployment-linters/issues"
+  },
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "tools": "node scripts/install-tools.mjs",
+    "build": "nx run deploy-lint:build",
+    "test": "nx run deploy-lint:test",
+    "typecheck": "nx run deploy-lint:typecheck",
+    "lint": "nx run-many -t lint -p workspace deploy-lint",
+    "lint:fix": "eslint . --fix --max-warnings 0",
+    "format": "prettier --write . && node scripts/tool.mjs opa fmt -w packages/deploy-lint/policies packages/deploy-lint/tests/policies",
+    "format:check": "nx run workspace:format-check",
+    "new-rule": "npm run new-rule -w deploy-lint --",
+    "bench": "nx run deploy-lint:bench",
+    "check": "nx run-many -t format-check changelogs marketplace lint typecheck build test package -p workspace deploy-lint",
+    "affected": "nx affected -t format-check lint typecheck build test package changelogs marketplace",
+    "graph": "nx graph",
+    "audit": "npm audit --omit=dev --audit-level=moderate && npm audit --audit-level=high",
+    "check:licenses": "node scripts/check-licenses.mjs",
+    "check:size": "node scripts/check-package-size.mjs",
+    "check:changelogs": "node scripts/check-changelogs.mjs",
+    "check:marketplace": "node scripts/check-marketplace.mjs",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "npm run build && changeset publish"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^3.1.0",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.7",
+    "eslint": "^10.0.0",
+    "nx": "24.1.1",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  },
+  "nx": {
+    "includedScripts": []
+  },
+  "overrides": {
+    "nx": {
+      "minimatch": "^11.0.10"
+    }
+  }
+}

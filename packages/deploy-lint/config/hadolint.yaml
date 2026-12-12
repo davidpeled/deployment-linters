@@ -1,0 +1,19 @@
+# deploy-lint's hadolint settings (override with hadolint.config in deploy-lint.yaml).
+# `# hadolint ignore=` pragmas are turned off (--disable-ignore-pragma): they never expire. Except a hadolint
+# rule with a comment instead: `# policy.deploy-lint/ignore: rule=DL3008, until=YYYY-MM-DD, reason=...`.
+# Which levels fail is hadolint.failureThreshold in deploy-lint.yaml (default warning).
+failure-threshold: warning
+override:
+  error:
+    # Pin versions in apt-get, apk and pip installs, and do not use :latest.
+    - DL3007
+    - DL3008
+    - DL3018
+    - DL3013
+    # Do not run as root in the final stage (dockerfile-non-root-user checks the same in Rego).
+    - DL3002
+    # Use COPY, not ADD, for local files.
+    - DL3020
+# Image tags are checked by the dockerfile-image-digest rule (Rego), which asks for a digest.
+ignored:
+  - DL3006

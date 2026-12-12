@@ -1,0 +1,72 @@
+name: Run Nx targets
+description: >-
+  Sets up Node.js, installs the npm workspace and the pinned engines (cached), and runs Nx targets for one
+  project. With `base`, runs only the tasks a change between `base` and `head` reaches (`nx affected`); without
+  it, runs every task (`nx run-many`).
+
+inputs:
+  project:
+    description: The Nx project whose tasks to run; tasks of every other project are excluded.
+    required: true
+  targets:
+    description: Space-separated Nx targets.
+    required: true
+  args:
+    description: Extra arguments forwarded to the tasks (for example `--budget 1000`).
+    required: false
+    default: ""
+  base:
+    description: Base commit for `nx affected`. Empty runs every task.
+    required: false
+    default: ""
+  head:
+    description: Head commit for `nx affected`.
+    required: false
+    default: HEAD
+  node-version:
+    description: Node.js version.
+    required: false
+    default: "24"
+  tools:
+    description: Install the engines (opa, conftest, hadolint, kube-linter, kustomize, helm, gator) into .tools/bin.
+    required: false
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        node-version: ${{ inputs.node-version }}
+        cache: npm
+    - run: npm ci
+      shell: bash
+    # Keyed on the file that pins versions and SHA-256s, so a bump downloads again.
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      if: inputs.tools == 'true'
+      id: tools-cache
+      with:
+        path: .tools/bin
+        key: deploy-lint-tools-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('packages/deploy-lint/src/install.ts') }}
+    - name: Install the engines
+      if: inputs.tools == 'true' && steps.tools-cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: npm run tools
+    - name: nx ${{ inputs.base && 'affected' || 'run-many' }} -t ${{ inputs.targets }} (${{ inputs.project }})
+      shell: bash
+      env:
+        PROJECT: ${{ inputs.project }}
+        TARGETS: ${{ inputs.targets }}
+        ARGS: ${{ inputs.args }}
+        BASE: ${{ inputs.base }}
+        HEAD_REF: ${{ inputs.head }}
+      run: |
+        read -ra targets <<< "$TARGETS"
+        read -ra args <<< "$ARGS"
+        if [ -n "$BASE" ]; then
+          mode=(affected "--base=${BASE}" "--head=${HEAD_REF}")
+        else
+          mode=(run-many)
+        fi
+        # `--` keeps task arguments such as the benchmark's `--budget` away from Nx's own flags.
+        npx nx "${mode[@]}" -t "${targets[@]}" --exclude="*,!${PROJECT}" --output-style=static -- "${args[@]}"
