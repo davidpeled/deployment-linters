@@ -5,9 +5,9 @@ name: CI
 # entry for that package. Nx decides what a change reaches: the `Workspace` job runs
 # `nx affected` against the PR base (or the previous commit of main) and each package job runs only when one of
 # its tasks is affected, then runs just those tasks (see nx.json and the project.json files). deploy-lint runs
-# on Node 22 and 24, with the pinned engines (opa, conftest, hadolint, kube-linter, kustomize, helm, gator). A change to nx.json or this workflow runs everything, and so does a manual run.
-# Branch protection only needs the "PR checks" job, which fails when any of the others fails; a skipped package
-# job counts as passed.
+# on Node 22 and 24, with the pinned engines (opa, conftest, hadolint, kube-linter, kustomize, helm, gator). A
+# change to nx.json or this workflow runs everything, and so does a manual run. Branch protection only needs the
+# "PR checks" job, which fails when any of the others fails; a skipped package job counts as passed.
 
 on:
   pull_request:
