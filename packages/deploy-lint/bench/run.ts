@@ -11,11 +11,16 @@
  * `--runs` timed runs after one warm-up; "per 100" divides by workloads, not documents.
  */
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { policiesDir } from "../dist/paths.js";
+
+/** Engines installed by `npm run tools` (repo root .tools/bin) come before the PATH, as in tests/setup.ts. */
+const tools = fileURLToPath(new URL("../../../.tools/bin", import.meta.url));
+if (existsSync(tools)) process.env.PATH = `${tools}${path.delimiter}${process.env.PATH ?? ""}`;
 
 const { values } = parseArgs({
   options: {
